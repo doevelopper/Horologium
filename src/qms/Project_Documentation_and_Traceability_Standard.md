@@ -2607,19 +2607,21 @@ These templates ensure consistency and completeness across all project documenta
 
 ```markdown
 ---
-id: "TRTM-PROJ-Threats-Requirements-Traceability-Matrix"
-title: "Threats Requirements Traceability Matrix"
-doc_type: "TRTM"
-project: "[PROJ]"
-version: 1
-date: "[YYYY-MM-DD]"
-status: "Draft"
-author: "[Name]"
-reviewers: []
-approvers: []
-parent_docs: ["SEC-PROJ-Threat-Model-and-Security-Plan"]
-standards: ["NIST SP 800-160", "IEC 62443-4-1", "ISO/IEC 15408"]
-classification: "Confidential"
+| Property | Details |
+| :--- | :--- |
+| **id** | `TRTM-PROJ-Threats-Requirements-Traceability-Matrix` |
+| **title** | Threats Requirements Traceability Matrix |
+| **doc_type** | TRTM |
+| **project** | `[PROJ]` |
+| **version** | 1 |
+| **date** | `[YYYY-MM-DD]` |
+| **status** | Draft |
+| **author** | `[Name]` |
+| **reviewers** | *None* |
+| **approvers** | *None* |
+| **parent_docs** | SEC-PROJ-Threat-Model-and-Security-Plan |
+| **standards** | NIST SP 800-160, IEC 62443-4-1, ISO/IEC 15408 |
+| **classification** | Confidential |
 ---
 
 # TRTM - Threats Requirements Traceability Matrix
