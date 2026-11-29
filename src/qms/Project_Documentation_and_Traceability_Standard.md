@@ -204,7 +204,7 @@
 - All documents are **markdown files** (`.md`) — see [§12 Markdown-as-Source](#12-markdown-as-source-conventions)
 - Every template includes **YAML frontmatter** for machine-parseable metadata
 - Traceability is **bidirectional** — see [§4.2 Bidirectional Traceability](#42-bidirectional-traceability-in-markdown)
-- Requirement types: **M**andatory, **R**ecommended, **O**ptional, **E**nvironmental, **C**onstraint — see [§5](#5-requirement-types)
+- MoSCoW crosswalk: **M**andatory → Must, **R**equired → Should, **O**ptional → Could, **E**nhancement → Won't; **C**onditional records applicability only — see [§5](#5-requirement-types)
 
 ---
 
@@ -809,7 +809,7 @@ XyzRS-PROJ-[Type]-nnnn-v [ParentID-v]
 
 > [!NOTE]
 > `SDD` (Software Design Description) is NOT a requirements specification. SDD follows the architecture/design naming convention defined in Section 3.8.
-- **`[Type]`**: Requirement type - one of `[C|E|M|R|O]` (see Section 5 for details).
+- **`[Type]`**: Requirement classification code - use one of `[E|M|R|O]` for new IDs. Existing IDs containing `C` remain valid; see Section 5.
 - **`nnnn`**: Unique requirement ID (0001–9999, padded with leading zeros).
 - **`v`**: Version number (starts at 1, increments with each update).
 - **`[ParentID-v]`**: Optional parent requirement reference(s) in square brackets after the ID, including version number (e.g., `[URS-RAC-M-0001-1]`). Omitted for top-level `StRS` requirements. Multiple parents separated by spaces.
@@ -820,16 +820,16 @@ XyzRS-PROJ-[Type]-nnnn-v [ParentID-v]
 #### Examples:
 
 **Core Requirements:**
-- `StRS-RAC-M-0001-1`: Mandatory stakeholder requirement for autonomous operation capability, project RAC, ID 0001, version 1.
-- `URS-RAC-M-0001-1` [StRS-RAC-M-0001-1]: Mandatory user requirement for position control derived from stakeholder requirement, ID 0001, version 1.
-- `SysRS-RAC-M-0015-1` [URS-RAC-M-0001-1] [URS-RAC-R-0002-1]: Mandatory system requirement for collision detection derived from position control and force feedback requirements, ID 0015, version 1.
-- `SwRS-RAC-R-0042-2` [SysRS-RAC-R-0025-1]: Required software requirement for path planning algorithm derived from SysRS-RAC-R-0025-1, ID 0042, version 2.
+- `StRS-RAC-M-0001-1`: Must-priority stakeholder requirement for autonomous operation capability, project RAC, ID 0001, version 1.
+- `URS-RAC-M-0001-1` [StRS-RAC-M-0001-1]: Must-priority user requirement for position control derived from stakeholder requirement, ID 0001, version 1.
+- `SysRS-RAC-M-0015-1` [URS-RAC-M-0001-1] [URS-RAC-R-0002-1]: Must-priority system requirement for collision detection derived from position control and force feedback requirements, ID 0015, version 1.
+- `SwRS-RAC-R-0042-2` [SysRS-RAC-R-0025-1]: Should-priority software requirement for path planning algorithm derived from SysRS-RAC-R-0025-1, ID 0042, version 2.
 
 **Specialized Requirements:**
-- `SafetyRS-RAC-M-0001-1` [SysRS-RAC-M-0015-1]: Mandatory safety requirement for emergency stop system per ISO 10218-1, derived from collision detection system requirement, ID 0001, version 1.
-- `SecRS-RAC-M-0003-1` [SysRS-RAC-C-0042-1]: Mandatory security requirement for encrypted communication using TLS 1.3, derived from remote operation requirement, ID 0003, version 1.
-- `HwRS-RAC-R-0010-1` [SysRS-RAC-M-0010-1]: Required hardware requirement for encoder resolution specification, derived from system-level position control requirement, ID 0010, version 1.
-- `MechRS-RAC-M-0001-1` [SysRS-RAC-M-0030-1]: Mandatory mechanical requirement for airframe structural load capacity, derived from system payload requirement, ID 0001, version 1.
+- `SafetyRS-RAC-M-0001-1` [SysRS-RAC-M-0015-1]: Must-priority safety requirement for emergency stop system per ISO 10218-1, derived from collision detection system requirement, ID 0001, version 1.
+- `SecRS-RAC-M-0003-1` [SysRS-RAC-M-0042-1]: Must-priority security requirement for encrypted communication using TLS 1.3, derived from remote operation requirement, ID 0003, version 1.
+- `HwRS-RAC-R-0010-1` [SysRS-RAC-M-0010-1]: Should-priority hardware requirement for encoder resolution specification, derived from system-level position control requirement, ID 0010, version 1.
+- `MechRS-RAC-M-0001-1` [SysRS-RAC-M-0030-1]: Must-priority mechanical requirement for airframe structural load capacity, ID 0001, version 1.
 
 ### 3.2 Test Plan Naming Convention
 
@@ -1421,21 +1421,25 @@ These tags are invisible in rendered markdown but can be parsed by validation sc
 
 ## 5. Requirement Types
 
-Requirements are categorized by priority and necessity:
+Assign every requirement a release-specific MoSCoW priority. Use this crosswalk when interpreting the existing requirement classification codes:
 
-- **`M` (Mandatory)**: Must be implemented and tested for regulatory or standard compliance (e.g., "RAC must implement collision detection per ISO 10218-1").
-- **`R` (Required)**: Must be implemented and tested to meet project-specific goals (e.g., "RAC must provide force feedback with ±2N accuracy").
-- **`O` (Optional)**: May be implemented based on resources or stakeholder decisions (e.g., "RAC may include voice command interface").
-- **`E` (Enhancement)**: Future consideration, not required in the current scope (e.g., "RAC could support AI-assisted motion planning").
-- **`C` (Conditional)**: Depends on specific conditions (e.g., "RAC shall encrypt remote communication if network connection is enabled").
+| Current code | MoSCoW category | Interpretation |
+|---|---|---|
+| `M` — Mandatory | **Must have** | Essential for the release, including applicable regulatory, safety, contractual, or standards obligations. If an applicable Must is unmet, the release is not acceptable. |
+| `R` — Required | **Should have** | Important to project goals, but may be deferred from the release when necessary, with the impact and approval recorded. |
+| `O` — Optional | **Could have** | Desirable; implement only if capacity and resources permit. |
+| `E` — Enhancement | **Won't have this time** | Explicitly excluded from the current release; retain the rationale and any future consideration. |
+| `C` — Conditional | **Not a MoSCoW category** | Applicability only. State the condition and assign a separate Must, Should, Could, or Won't priority. |
 
-The type is embedded in the requirement ID (e.g., `URS-RAC-M-0001-1`).
+`M`, `R`, `O`, and `E` are classification codes in requirement IDs (for example, `URS-RAC-M-0001-1`); interpret them using this crosswalk. Keep established IDs and their references stable if priority changes. The explicit **MoSCoW Priority** field in the requirement record is authoritative for the target release. Existing IDs containing `C` remain valid for traceability, but `C` MUST NOT be used as a priority or in new requirement IDs: record both the MoSCoW Priority and applicability condition for legacy `C` requirements. For new requirements, express conditionality in the requirement record rather than the ID.
 
-#### Implementation Priority
+Conditionality combines with any MoSCoW category. For example, a requirement to encrypt remote communications when networking is enabled can be **Must** with applicability `When the network interface is enabled`; it is not merely “Conditional.” Verify applicability before assessing implementation or verification status.
 
-Requirement type (M/R/O/E/C) expresses *necessity* — whether a requirement must exist at all. For large backlogs, teams also need *priority scheduling* — which Mandatory requirements to implement first within a release.
+### Implementation Priority
 
-**Recommended approach**: Use the PRD's MoSCoW (Must / Should / Could / Won't) prioritisation as the governing release-priority mechanism. Traceability from PRD feature priority to StRS/URS requirements provides a single source of truth for scheduling decisions without adding a redundant field to every requirement ID. A separate numeric priority field (e.g., `priority: P1` in the YAML frontmatter) MAY be added for individual requirements if finer-grained scheduling is required by the project management tool.
+Record a MoSCoW priority for each requirement and target release. Use the PRD's feature priority as an input when deriving StRS/URS priorities, then assess derived requirements individually: traceability alone does not automatically transfer priority. A parent marked Must will normally require its necessary child requirements to be Must as well; document and approve any exception. Compliance, safety, and contractual obligations MUST NOT be downgraded to Should, Could, or Won't when they apply to the release.
+
+The priority may be recorded in the requirements document or its linked project-management record; the chosen source MUST be unambiguous and traceable. A separate numeric field (e.g., `numeric_priority: P1`) MAY be added when finer-grained scheduling is needed, but it does not replace MoSCoW or applicability.
 
 ### 5.1 Requirement States
 
@@ -1537,7 +1541,7 @@ Here's a complete example showing the hierarchy for the **Robotic Arm Controller
 
 ### 7.1 Complete Traceability Chain
 
-**Example 1: Position Control (Mandatory)**
+**Example 1: Position Control (Must)**
 
 - **User Requirement**:
   - `URS-RAC-M-0001-1`: "The robotic arm shall provide position control with ±0.5mm accuracy across the full workspace."
@@ -1562,7 +1566,7 @@ Here's a complete example showing the hierarchy for the **Robotic Arm Controller
   - `SysRTR-RAC-0010-1` [SysRTP-RAC-0010-1]: Encoder resolution confirmed at 0.08mm (PASS)
   - `SwTR-RAC-0025-1` [SwTP-RAC-0025-1]: PID loops stable at 1.2kHz (PASS)
 
-**Example 2: Collision Detection (Mandatory - Safety)**
+**Example 2: Collision Detection (Must - Safety)**
 
 - **User Requirement**:
   - `URS-RAC-M-0003-1`: "The robotic arm must detect and prevent collisions to ensure operator safety per ISO 10218-1."
@@ -1577,22 +1581,26 @@ Here's a complete example showing the hierarchy for the **Robotic Arm Controller
   - `SwRS-RAC-M-0038-1` [SysRS-RAC-M-0015-2]: "The software shall monitor force thresholds and trigger emergency stop when exceeded by >10%."
   - **Rationale**: Software safety logic for collision detection
 
-**Example 3: Remote Operation (Enhancement)**
+**Example 3: Remote Operation (Won't this release; conditional security requirement)**
 
 - **User Requirement**:
   - `URS-RAC-E-0007-1`: "The robotic arm could support remote operation via secure network connection."
+  - **MoSCoW Priority**: Won't this release
   - **Rationale**: Future capability for remote maintenance and teleoperation
 
 - **System Requirement**:
   - `SysRS-RAC-C-0042-1` [URS-RAC-E-0007-1]: "The system shall implement TLS 1.3 encryption if remote network interface is enabled."
+  - **MoSCoW Priority**: Must
+  - **Applicability**: When the remote network interface is enabled. `C` is retained in this example ID for legacy compatibility; it is not the priority.
   - **Rationale**: Security by design per NIST SP 800-218
   - **Reference**: NIST SP 800-218 Practice PW.6
 
 - **Software Requirement**:
   - `SwRS-RAC-E-0089-1` [SysRS-RAC-C-0042-1]: "The software should provide REST API with OAuth 2.0 authentication for remote control."
+  - **MoSCoW Priority**: Won't this release
   - **Rationale**: Secure remote access implementation
 
-**Example 4: Force Feedback (Required)**
+**Example 4: Force Feedback (Should)**
 
 - **User Requirement**:
   - `URS-RAC-R-0002-1`: "The robotic arm shall provide force feedback with ±2N accuracy for haptic interaction."
@@ -1967,6 +1975,8 @@ classification: "Internal"
 ### [Requirement ID: XyzRS-PROJ-Type-nnnn-v]
 **Description**: [Clear statement of the requirement]
 **Rationale**: [Justification for the requirement]
+**MoSCoW Priority**: [Must / Should / Could / Won't]
+**Applicability**: [Unconditional / condition under which this requirement applies]
 **Parent**: [ParentID-v — e.g., SysRS-RAC-M-0012-1]
 **Constraints**: [Any limitations or dependencies]
 **References**: [Related standards or regulations]
@@ -4331,7 +4341,7 @@ All project documentation should be organized in a standardized folder structure
 >
 > - By subsystem: `/06_SwRS/communication/SwRS-RAC-Communication-Software-Requirements.md`
 > - By feature area: `/06_SwRS/control/SwRS-RAC-ControlLoop-Software-Requirements.md`
-> - By priority band: `/06_SwRS/mandatory/SwRS-RAC-Mandatory-Requirements.md`
+> - By priority band: `/06_SwRS/must/SwRS-RAC-Must-Requirements.md`
 >
 > When splitting is adopted, the RTM auto-generation script (see §13.3.2) must be updated to scan subdirectories, and the split structure must be documented in the SCMP.
 
@@ -4842,3 +4852,4 @@ Not every project requires all 50+ document types defined in this standard. This
 | 1.2 | — | — | Added Threats Requirements Traceability Matrix (TRTM) as new document type in §2.4, naming convention in §3.11, full template with STRIDE categories and gap analysis, registered in Project Document Registry, added to approval authorities (§10.2), RACI matrix (§10.3), folder structure (§11.4), and Quick Reference |
 | 1.3 | 2026-06-29 | — | Applied QMS review recommendations: fixed test report ID format in Quick Reference (§QR), Example 7, and RTM template to match §3.3 convention; simplified SDD entry in §2.1 to cross-reference §2.6 (resolving dual-definition); added PRD Source Document column clarification in §2.10; added firmware (FwRS) explicit coverage note under SwRS §2.1; added version-is-last-token rule in §3.1; added hardware phase gate coordination note to SVVP §2.5; added TRTM+RTM complementary relationship admonition in §2.4; added Combined CHG+ECO workflow in §2.8; added REL dual-character clarification in §2.9; added Baseline Type table in §6.1; added implementation priority (MoSCoW reference) in §5; added document state transition criteria table in §5.2; updated scalability threshold (>100 requirements) with split conventions in §11.4; added ConOps split guidance in §3.5; added §15 Glossary of Abbreviations; added §16 Tailoring Guide |
 | 1.4 | 2026-07-08 | HAPPI, ADRIEN / M365 Copilot | Updated the document to align with the expanded §11.4 repository structure: added AI/Copilot governance, secure SDLC, compliance mapping, SAFe/backlog, supply-chain, vulnerability operations, repository operations, evidence, audit, training, and measurement document families; added related naming conventions (§3.14), hierarchy links (§4), registry entries (§9.2), approval authorities (§10.2), folder ownership rules (§11.4), quality metrics (§13.1), glossary entries (§15), and tailoring guidance (§16). |
+| 1.5 | 2026-11-29 | — | Aligned requirement prioritization with MoSCoW; mapped M/R/O/E to Must/Should/Could/Won't, clarified that C is applicability rather than priority, retained existing IDs, and added priority/applicability fields to the requirement template. |
