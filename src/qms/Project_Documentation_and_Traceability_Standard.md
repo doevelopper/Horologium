@@ -94,7 +94,7 @@
       - [Downward Traceability (Children Listing)](#downward-traceability-children-listing)
       - [Inline Traceability Tags for CI/CD](#inline-traceability-tags-for-cicd)
   - [5. Requirement Types](#5-requirement-types)
-      - [Implementation Priority](#implementation-priority)
+    - [Implementation Priority](#implementation-priority)
     - [5.1 Requirement States](#51-requirement-states)
     - [5.2 Document States (Non-Requirement Documents)](#52-document-states-non-requirement-documents)
   - [6. Versioning](#6-versioning)
