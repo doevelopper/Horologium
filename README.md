@@ -1,11 +1,10 @@
 # Horologium
 
-**Reusable agents, skills, hooks, and prompts for agentic systems engineering.**
-Install once, run any project from requirements to verified release.
+**An evolving toolkit for agentic systems engineering, grounded in a traceable QMS standard.**
 
-Horologium is a versioned toolkit that carries mechanical, electronics, firmware, and software work from concept to verified product. Requirements, architecture, trade studies, and verification & validation (V&V) are packaged as reusable building blocks that are shared across projects instead of being rewritten for each one.
+Horologium is being developed to support mechanical, electronics, firmware, and software work from concept to verified release. The repository currently contains configuration scaffolding and a project documentation and traceability standard; reusable agents, skills, hooks, and prompts are planned building blocks, not yet a complete installable toolkit.
 
-Safety and security are treated as design inputs from the first requirement, not audits at the end. Hazard analysis, threat modeling, and assurance evidence are built into every phase.
+The [QMS standard](src/qms/Project_Documentation_and_Traceability_Standard.md) defines the document lifecycle, requirements hierarchy, traceability, naming, versioning, templates, and tailoring guidance. Safety and security are treated as cross-cutting design inputs and traced through implementation and verification.
 
 > **Status:** Early development. Interfaces and layout may change before `v1.0.0`.
 
@@ -43,14 +42,14 @@ Safety and security are treated as design inputs from the first requirement, not
 
 Hardware-software products fail at the seams: a requirement that never reached the firmware, a trade study nobody can reproduce, a test that verifies the wrong thing. Agentic workflows can help, but only if they are structured, repeatable, and traceable.
 
-Horologium provides that structure:
+Horologium is intended to provide that structure:
 
-- **Reusable.** One toolkit, installed once, used across every project.
+- **Reusable.** The goal is a toolkit that can be shared across projects.
 - **Cross-discipline.** Mechanical, electronics, firmware, and software share one process and one vocabulary.
-- **Traceable.** Every artifact links back to a requirement and forward to its verification.
+- **Traceable.** Requirements link to their sources, implementations, and verification evidence; other artifacts are linked where relevant.
 - **Safe and secure by design.** Hazards and threats are identified early, turned into requirements, and verified like any other requirement.
-- **Deterministic where it matters.** Hooks enforce gates and checks mechanically, so quality does not depend on a model remembering to do it.
-- **Versioned.** Pin a release per project and upgrade deliberately.
+- **Deterministic where it matters.** Planned automation can enforce checks mechanically; current QMS guidance defines the review and approval controls.
+- **Baselined.** The QMS standard governs document versions and project baselines, enabling deliberate changes.
 
 The name comes from the Latin *horologium*, "timepiece": a system whose parts only work because each was specified, built, and verified against the others.
 
@@ -60,26 +59,28 @@ The name comes from the Latin *horologium*, "timepiece": a system whose parts on
 
 | Component | Purpose |
 |-----------|---------|
-| **Agents** | Specialized roles with defined scope, tools, and handoffs (for example a requirements engineer, a systems architect, a verification lead). |
-| **Skills** | Self-contained procedures an agent loads on demand: writing a requirement, running a trade study, drafting a test plan. |
-| **Hooks** | Automated checks and gates that run at defined points, such as validating requirement format or blocking a release with open hazards, unresolved threats, or missing verification evidence. |
-| **Prompts** | Curated, parameterized prompts for recurring tasks and review passes. |
-| **Templates** | Document and data skeletons for specifications, interface control documents, trade matrices, hazard logs, threat models, and V&V reports. |
+| **Agent scaffolding** | `.github/agents/` is reserved for reusable agent definitions. |
+| **Skills and prompts** | `.github/skills/` and `.github/prompts/` provide the planned locations for reusable procedures and prompts. |
+| **Hooks and workflows** | `.github/hooks/` and `.github/workflows/` are reserved for future automation. |
+| **Repository instructions** | `.github/copilot-instructions.md` and `.github/instructions/` contain current agent and repository guidance, including Git-flow. |
+| **QMS standard and templates** | [`src/qms/Project_Documentation_and_Traceability_Standard.md`](src/qms/Project_Documentation_and_Traceability_Standard.md) defines document types, traceability, conventions, and example templates. |
+
+> The agent, skill, prompt, hook, and workflow locations are scaffolding; not all planned components are implemented yet.
 
 ---
 
 ## Lifecycle Coverage
 
-Horologium follows a V-model flow, from stakeholder needs down to implementation and back up through verification.
+The QMS standard organizes engineering work around a V-model: requirements are decomposed into implementation levels, then verified and validated with bidirectional traceability.
 
-| Phase | What it produces | Typical building blocks |
+| Phase | What it produces | Artifacts defined in the standard |
 |-------|------------------|-------------------------|
-| **1. Requirements** | Stakeholder needs, system and subsystem requirements, acceptance criteria, **initial hazard and threat identification, safety and security requirements** | Requirements agent, requirement-quality skill, hazard-analysis skill, format hook |
-| **2. Architecture** | Functional and physical decomposition, interfaces, allocation, **safety mechanisms, trust boundaries, threat model** | Architecture agent, interface-definition skill, threat-modeling skill |
-| **3. Trade studies** | Weighted options analysis with recorded rationale, **including safety and security impact as criteria** | Trade-study skill, decision-record template |
-| **4. Design & implementation** | Mechanical, electronics, firmware, and software artifacts, **FMEA/fault analysis, secure coding and hardening** | Discipline-specific agents and skills |
-| **5. Verification & validation** | Test plans, procedures, results, traceability matrix, **fault-injection and security test evidence** | V&V agent, test-plan skill, coverage hook |
-| **6. Release** | Verified baseline with evidence and release notes, **closed hazard and threat registers, SBOM, update path** | Release-gate hook, release-notes prompt |
+| **1. Product definition** | Product vision, features, roadmap, and KPIs; the PRD informs downstream documents but is not itself in the formal requirements traceability chain | Product Requirements Document (PRD) |
+| **2. Planning and governance** | Project, development, configuration, quality, and verification plans | PMP, SDP, SCMP, SQAP, SVVP |
+| **3. Requirements** | Stakeholder and user needs decomposed into system, software, electronic hardware, and mechanical requirements; safety and security requirements apply across disciplines | StRS, URS, SysRS, SwRS, HwRS, MechRS, SafetyRS, SecRS |
+| **4. Architecture and design** | System and discipline architectures, detailed designs, interface definitions, and recorded decisions; these support requirements without replacing them | SAD, SArchD, SDD, ElecDD, MechDD, ICD, ADR |
+| **5. Verification & validation** | Test plans and reports linked to requirements, plus the authoritative requirements traceability matrix | StRTP/URTP/SysRTP/SwTP/HwTP/MechTP, corresponding reports, RTM |
+| **6. Release and sustainment** | Baselines, release information, operational and service documentation, and software bill of materials | SCMP, RELNOTES, INST, OPS, SRV, SBOM |
 
 ### Disciplines
 
@@ -116,7 +117,7 @@ Protecting the system from misuse and attack.
 
 ### Where they meet
 
-A security flaw can create a hazard, and a safety mechanism can open an attack path. Horologium keeps safety and security in a shared register with shared gates, so conflicts surface during design rather than during certification.
+A security flaw can create a hazard, and a safety mechanism can open an attack path. The QMS standard treats safety and security as cross-cutting concerns, with dedicated requirements, risk artifacts, and verification links so that conflicts can be addressed during design.
 
 ### Safe operation of the agents themselves
 
@@ -125,7 +126,7 @@ Agentic workflows need guardrails too. Horologium follows these defaults:
 - Least-privilege tool permissions per agent
 - Human approval for destructive, irreversible, or externally visible actions
 - No secrets in prompts, logs, or generated artifacts
-- Hooks that block unsafe operations mechanically
+- Hooks, where implemented, that block unsafe operations mechanically
 - An audit trail of agent actions and decisions
 
 ### Standards
@@ -140,15 +141,24 @@ The toolkit is standard-agnostic. Templates and skills can be tailored to the fr
 
 ```text
 horologium/
-├── agents/        # Agent definitions (one file per role)
-├── skills/        # Skills (one folder per skill, with its own instructions)
-├── hooks/         # Gate and validation hooks
-├── prompts/       # Reusable prompt library
-├── templates/     # Document and data templates
-├── docs/          # Guides, concepts, and architecture notes
-├── examples/      # Worked examples and sample projects
+├── .github/
+│   ├── agents/                # Scaffold for agent definitions
+│   ├── copilot-instructions.md
+│   ├── hooks/                 # Scaffold for hooks
+│   ├── instructions/          # Repository and Git-flow instructions
+│   ├── prompts/               # Scaffold for prompts
+│   ├── skills/                # Scaffold for skills
+│   └── workflows/             # Scaffold for workflows
+├── src/
+│   ├── docs/         # Documentation
+│   ├── qms/          # Documentation and traceability standard
+│   ├── references/   # Reference material
+│   └── site/         # Site content scaffold
+├── LICENSE
 └── README.md
 ```
+
+The standard describes a fuller project-level document structure; this repository is currently a smaller authoring scaffold.
 
 ---
 
@@ -156,75 +166,60 @@ horologium/
 
 ### Prerequisites
 
-- An agent runtime that supports agents, skills, and hooks _(specify supported runtime and minimum version)_
 - Git
-- _(Add any language runtimes or CLI tools required by hooks)_
+- A Markdown editor or viewer
 
 ### Installation
 
 ```bash
-# Clone the toolkit
-git clone https://github.com/<org>/horologium.git ~/.horologium
-
-# Pin a released version
-cd ~/.horologium
-git checkout v0.1.0
+git clone https://github.com/doevelopper/Horologium.git
+cd Horologium
 ```
 
-Then link or register the toolkit with your runtime:
-
-```bash
-# Example: replace with the actual install command for your runtime
-<runtime> install ~/.horologium
-```
+There is no installer or supported agent-runtime integration yet.
 
 ### Initialize a Project
 
-```bash
-cd path/to/your-project
-horologium init
-```
+Horologium does not yet provide a project-initialization command. To apply its documentation method:
 
-This creates a minimal project scaffold (requirements folder, decision log, traceability file) and enables the default hooks.
+1. Read the [QMS standard](src/qms/Project_Documentation_and_Traceability_Standard.md), especially its hierarchy, naming, traceability, and versioning sections.
+2. Select and tailor the document set for the project; record omissions and tailoring decisions in the SCMP as described in §16.
+3. Start with the PRD and project governance documents, then create the applicable requirements and supporting design and verification documents using the standard's templates.
+4. Baseline approved documents and maintain traceability as changes are made.
 
 ---
 
 ## Usage
 
-A typical project run looks like this:
+A typical project documentation flow is:
 
-1. **Capture needs.** Ask the requirements agent to turn stakeholder input into structured, testable requirements.
-2. **Decompose.** Have the architecture agent allocate requirements to subsystems and define interfaces.
-3. **Decide.** Run a trade study for each significant design choice; the rationale is stored as a decision record.
-4. **Build.** Use the discipline agents for mechanical, electronics, firmware, and software work.
-5. **Verify.** The V&V agent derives test plans from requirements and updates the traceability matrix.
-6. **Release.** Release-gate hooks confirm that every requirement has verification evidence before a baseline is cut.
-
-> Replace this section with concrete commands and example sessions as the toolkit stabilizes.
+1. **Define the product.** Record the vision, features, and release priorities in the PRD. Treat it as an input to, not a row in, the formal requirements traceability chain.
+2. **Plan and govern.** Establish the project, development, configuration, quality, and V&V plans.
+3. **Derive requirements.** Trace stakeholder needs through user and system requirements to the applicable software, electronic hardware, and mechanical requirements. Add safety and security requirements where applicable.
+4. **Design and decide.** Develop architecture and design artifacts alongside requirements; record significant decisions and define interfaces.
+5. **Verify and validate.** Link test plans and reports to requirements and maintain the RTM as the authoritative traceability source.
+6. **Release and sustain.** Capture the approved baseline and provide release, operational, service, and supply-chain documentation.
 
 ---
 
 ## Conventions
 
 - **One role per agent, one job per skill.** Keep components small and composable.
-- **Requirements are atomic and testable.** Each has a unique ID, a verification method, and an owner.
+- **Requirements are atomic and testable.** Give each a unique ID, rationale, MoSCoW priority, applicability where needed, and verification coverage.
 - **Decisions are recorded.** Trade studies and architecture choices are stored with their rationale and rejected alternatives.
-- **Traceability is mandatory.** Need → requirement → design element → verification → result.
+- **Traceability is bidirectional.** Link requirements to their parents and verification evidence; the RTM is authoritative.
+- **Use MoSCoW consistently.** The QMS crosswalk maps M → Must, R → Should, O → Could, and E → Won't this time. C is applicability, not a priority; new requirement IDs do not use C.
+- **Keep priorities release-specific.** Record a priority for each requirement and target release; its explicit MoSCoW Priority field is authoritative.
+- **Version documents and items separately.** When a requirement changes, increment its item version and the containing document version; follow the QMS change-control process.
 - **Hazards and threats are first-class.** Each has an ID, a risk rating, a mitigation, and a linked requirement and verification.
 - **Secure and safe defaults.** Least privilege, fail-safe behavior, and no hard-coded secrets unless a documented decision says otherwise.
-- **Gates are enforced by hooks,** not by convention.
+- **Use automated gates where implemented;** until then, follow the applicable review and approval controls.
 
 ---
 
 ## Versioning
 
-Horologium uses [Semantic Versioning](https://semver.org/).
-
-- **Major:** breaking changes to agent interfaces, skill contracts, or template schemas
-- **Minor:** new agents, skills, hooks, or templates
-- **Patch:** fixes and wording improvements
-
-Projects should pin a specific version and record it in their configuration. See [`CHANGELOG.md`](CHANGELOG.md) for release history.
+For project documentation, follow the QMS standard's [versioning rules](src/qms/Project_Documentation_and_Traceability_Standard.md#6-versioning), which distinguish document-level versions from item-level requirement, test-case, and decision versions. The SCMP governs baselines and configuration control.
 
 ---
 
@@ -233,11 +228,11 @@ Projects should pin a specific version and record it in their configuration. See
 Contributions are welcome. To propose a new agent, skill, or hook:
 
 1. Open an issue describing the problem and the intended scope.
-2. Follow the structure of an existing component in the same category.
+2. Follow the structure of an existing component in the same category, where one exists.
 3. Include an example of the component in use.
-4. Update documentation and the changelog.
+4. Update related documentation and tests where applicable.
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
+Follow the repository's [Git-flow instructions](.github/instructions/git-flow/Readme.md) and update related documentation when changing controlled conventions.
 
 ---
 
@@ -247,7 +242,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
 - [ ] Architecture and interface-definition skills
 - [ ] Trade-study skill and decision-record template
 - [ ] V&V agent with traceability matrix generation
-- [ ] Hazard-analysis and threat-modeling skills with a shared risk register
+- [ ] Hazard-analysis and threat-modeling skills with coordinated risk and threat artifacts
 - [ ] Safety and security gate hooks (open hazards, unresolved threats, SBOM check)
 - [ ] Release-gate hooks
 - [ ] Discipline packs: mechanical, electronics, firmware, software
@@ -257,4 +252,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
 
 ## License
 
-_(Choose a license and add a `LICENSE` file, for example MIT or Apache-2.0.)_
+Horologium is distributed under the [MIT License](LICENSE).
