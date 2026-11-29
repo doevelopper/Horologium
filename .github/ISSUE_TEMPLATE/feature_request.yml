@@ -1,0 +1,9 @@
+name: Feature request
+description: Placeholder; agree on product, priority, and traceability fields before use.
+title: "[Feature]: "
+labels: []
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: "Feature-request fields to be agreed."

@@ -1,0 +1,9 @@
+name: QMS change request
+description: Placeholder; agree on change impact and approval fields before use.
+title: "[QMS change]: "
+labels: []
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: "Change-request fields to be agreed with the QMS change-control process."

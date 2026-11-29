@@ -1,0 +1,9 @@
+name: Bug report
+description: Placeholder; agree on required defect and evidence fields before use.
+title: "[Bug]: "
+labels: []
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: "Bug-report fields to be agreed."
