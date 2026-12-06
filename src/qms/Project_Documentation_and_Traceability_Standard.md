@@ -183,40 +183,52 @@
 ## Quick Reference
 
 > [!TIP]
-> This table provides a fast look-up of all document types, their ID prefixes, and the section where they are defined.
+> This table provides a fast look-up of all document types, their ID formats, and the sections where they are defined. In ID formats, `[-Descriptor]` is an optional element and `[ParentID-v]` is a literal bracketed reference; see [§1.3](#13-conventions-used-in-this-standard) and [§3](#3-naming-convention).
 
 | Category | Doc Types | ID Format | Section |
 |----------|-----------|-----------|---------|
-| **Product** | PRD | `PRD-PROJ-ProductName-v` | §2.10, §3.13 |
-| **Requirements** | StRS, URS, SysRS, SwRS, HwRS, MechRS | `XyzRS-PROJ-Type-nnnn-v` | §2.1, §3.1 |
-| **Safety / Security** | SafetyRS, SecRS | `XyzRS-PROJ-Type-nnnn-v` | §2.1, §3.1 |
-| **Test Plans** | StRTP, URTP, SysRTP, SwTP, HwTP, MechTP, SafetyTP, SecTP | `XyzTP-PROJ-nnnn-v` | §2.2, §3.2 |
+| **Product** | PRD | `PRD-PROJ[-ProductName]-v` | §2.10, §3.13 |
+| **Requirements** | StRS, URS, SysRS, SwRS, HwRS, MechRS (optional specialisation: FwRS) | `XyzRS-PROJ-Type-nnnn-v [ParentID-v]` | §2.1, §3.1 |
+| **Safety / Security** | SafetyRS, SecRS | `XyzRS-PROJ-Type-nnnn-v [ParentID-v]` | §2.1, §3.1 |
+| **Test Plans** | StRTP, URTP, SysRTP, SwTP, HwTP, MechTP, SafetyTP, SecTP | `XyzTP-PROJ-nnnn-v [RequirementID-v]` | §2.2, §3.2 |
 | **Test Reports** | StRTR, URTR, SysRTR, SwTR, HwTR, MechTR, SafetyTR, SecTR | `XyzTR-PROJ-nnnn-v [XyzTP-PROJ-nnnn-v]` | §2.3, §3.3 |
-| **Architecture** | SAD, SArchD, SDD, ElecDD, MechDD, HwBOM, DATADICT | `DOCTYPE-PROJ-Descriptor-v` | §2.6, §3.8 |
-| **Interface** | ICD, ConOps, ADR | `DOCTYPE-PROJ-Descriptor-v` | §2.1, §3.4–3.6 |
-| **Planning** | PMP, SDP, SCMP, SQAP, SVVP | `DOCTYPE-PROJ-v` | §2.5, §3.7 |
-| **Traceability** | RTM, TTM, TRTM | `DOCTYPE-PROJ-v` | §2.4, §3.11 |
-| **Change Mgmt** | CHG, DEF, ECO | `DOCTYPE-PROJ-v` | §2.8, §3.10 |
-| **Risk** | RISK, SEC, SAF, REL | `DOCTYPE-PROJ-v` | §2.9, §3.12 |
-| **Operational** | RELNOTES, SBOM, INST, OPS, SRV | `DOCTYPE-PROJ-v` | §2.7, §3.9 |
+| **Architecture and Design** | SAD, SArchD, SDD, ElecDD, MechDD, HwBOM, DATADICT | `DOCTYPE-PROJ[-Descriptor]-v` | §2.6, §3.8 |
+| **Supporting** | ICD, ConOps, ADR | `ICD-PROJ-InterfaceName-v`, `ConOps-PROJ[-Domain]-v`, `ADR-PROJ-nnnn-v` | §2.1, §3.4–§3.6 |
+| **Planning** | PMP, SDP, SCMP, SQAP, SVVP | `DOCTYPE-PROJ[-Descriptor]-v` | §2.5, §3.7 |
+| **Traceability** | RTM, TTM, TRTM | `DOCTYPE-PROJ[-Descriptor]-v` | §2.4, §3.11 |
+| **Change Mgmt** | CHG, DEF, ECO | `DOCTYPE-PROJ[-Descriptor]-v` | §2.8, §3.10 |
+| **Risk** | RISK, SEC, SAF, REL | `DOCTYPE-PROJ[-Descriptor]-v` | §2.9, §3.12 |
+| **Operational** | RELNOTES, SBOM, INST, OPS, SRV | `DOCTYPE-PROJ[-Descriptor]-v` | §2.7, §3.9 |
+| **Repository support and assurance** | AI governance, secure SDLC, compliance, SAFe/agile, supply chain, vulnerability operations, repository operations, evidence (codes in §3.14) | `DOCTYPE-PROJ-Descriptor-v` | §2.12, §3.14 |
 
 **Key conventions:**
 - All documents are **markdown files** (`.md`) — see [§12 Markdown-as-Source](#12-markdown-as-source-conventions)
 - Every template includes **YAML frontmatter** for machine-parseable metadata
+- Four identifier forms exist — item ID, document reference ID, document key (file name), and record ID; the version appears only in item and reference IDs — see [§3](#3-naming-convention)
 - Traceability is **bidirectional** — see [§4.2 Bidirectional Traceability](#42-bidirectional-traceability-in-markdown)
 - MoSCoW crosswalk: **M**andatory → Must, **R**equired → Should, **O**ptional → Could, **E**nhancement → Won't; **C**onditional records applicability only — see [§5](#5-requirement-types)
+- "must", "should", and "may" carry fixed meanings — see [§1.3](#13-conventions-used-in-this-standard)
 
 ---
 
 ## 1. Introduction
 
-This document establishes a standardized approach for creating, organizing, and maintaining **all** project documentation to ensure consistency, clarity, and traceability across all project artifacts. It covers the full documentation lifecycle: product definition (PRD), project planning and governance (PMP, SDP, SCMP, SQAP, SVVP), requirements specifications at all levels (StRS, URS, SysRS, SwRS, HwRS, SafetyRS, SecRS), architecture and design (SAD, SArchD, SDD, DATADICT), interface definitions (ICD), test plans and reports, traceability matrices (RTM, TTM), change management (CHG, DEF), risk and compliance (RISK, SEC, SAF, REL), and operational/release documentation (INST, OPS, SRV, RELNOTES, SBOM), secure SDLC evidence, compliance mappings, supply-chain security, vulnerability operations, SAFe/backlog artifacts, AI-assisted engineering governance, repository operations, audit, training, and metrics artifacts. It provides a structured framework to manage, validate, and trace these artifacts from product vision through deployment to sustainment.
+This standard defines how project documentation is created, identified, organized, versioned, reviewed, and traced across the whole lifecycle, from product definition to sustainment. It governs the following document families:
+
+- **Product and planning**: PRD; PMP, SDP, SCMP, SQAP, SVVP
+- **Requirements**: StRS, URS, SysRS, SwRS, HwRS, MechRS, SafetyRS, SecRS, with ConOps and ICD as supporting documents
+- **Architecture and design**: SAD, SArchD, SDD, DATADICT, ElecDD, MechDD, HwBOM, ADR
+- **Verification and validation**: test plans and test reports at every requirements level
+- **Traceability**: RTM, TTM, TRTM
+- **Change, risk, and compliance**: CHG, DEF, ECO; RISK, SEC, SAF, REL
+- **Operational and release**: INST, OPS, SRV, RELNOTES, SBOM
+- **Repository support and assurance** (§2.12): AI-assisted engineering governance, secure SDLC, compliance mappings, SAFe/agile backlog artifacts, supply chain, vulnerability operations, repository operations, evidence, audit, training, and measurement records
 
 **Purpose**:
-  To enable project teams to track requirements from initial user needs to final implementation and testing, ensuring alignment with project goals and compliance with applicable standards.
+  To let project teams trace every need from its origin (product vision or stakeholder need) through requirements, design, and implementation to verification evidence and release records, and to demonstrate compliance with applicable standards.
 
 **Scope**:
-  This standard applies to all project documentation, including requirements and test plans at the user, system, and software levels.
+  This standard applies to all controlled project documentation, at every level (stakeholder, user, system, software, electronic hardware, mechanical hardware, safety, and security). Projects may tailor the document set under [§16](#16-tailoring-guide).
 
 **Benefits**:
   - Improved compliance with industry regulations and standards
@@ -226,6 +238,8 @@ This document establishes a standardized approach for creating, organizing, and 
   - Streamlined knowledge transfer between team members
 
 ### 1.1 General Standards
+
+This standard is aligned with the following international standards, which provide the process and vocabulary background for the terms used here.
 
 1. **ISO/IEC/IEEE 12207:2017 Systems and software engineering — Software life cycle processes**:
    - This standard provides a comprehensive set of processes for the entire software life cycle, including acquisition, supply, development, operation, and maintenance.
@@ -249,10 +263,9 @@ This document establishes a standardized approach for creating, organizing, and 
 
 ### 1.2 Security by Design Standards
 
-The following additional standards are recommended. These selections prioritize freely accessible or open resources where possible, drawing from reputable sources such as NIST, OWASP, NASA, INCOSE, and others.
-Each is briefly described, including its purpose, key coverage, and accessibility details.
+The following additional standards are recommended as informative guidance for security by design. A project adopts a standard by listing it in the `standards` field ([§12.1](#121-yaml-frontmatter)) of the documents that rely on it, for example SecRS, SEC, or SDP. The selection favours freely accessible or open resources from sources such as NIST, OWASP, NASA, and INCOSE. Each entry briefly states its purpose, key coverage, and accessibility.
 
-1. **NIST SP 800-160 Volume 1: Systems Security Engineering – Considerations for a Multidisciplinary Approach in the Engineering of Trustworthy Secure Systems (Revision 1, 2018, with updates)**:
+1. **NIST SP 800-160 Volume 1: Systems Security Engineering – Considerations for a Multidisciplinary Approach in the Engineering of Trustworthy Secure Systems (Revision 1, 2022)**:
    - This standard provides engineering-driven principles and processes for developing secure and resilient systems, integrating security into hardware, software, firmware, and mechanical components throughout the lifecycle.
    - It emphasizes security by design, including threat modeling, resilience engineering, and assurance techniques applicable to embedded systems and Linux-based environments.
    - Accessibility: Freely downloadable as a PDF from the NIST website (https://csrc.nist.gov/publications/detail/sp/800-160/vol-1/final).
@@ -274,10 +287,10 @@ Each is briefly described, including its purpose, key coverage, and accessibilit
 
 5. **INCOSE Systems Engineering Body of Knowledge (SEBoK) (Version 2.7, 2023)**:
    - This comprehensive knowledge base covers the full spectrum of systems engineering, including integration of hardware, software, mechanical, and firmware components, with processes for lifecycle management, risk analysis, and traceability.
-   - It extends beyond your existing standards by addressing interdisciplinary aspects, such as human-system integration and security considerations in complex systems.
+   - It extends beyond the general standards in §1.1 by addressing interdisciplinary aspects, such as human-system integration and security considerations in complex systems.
    - Accessibility: Freely accessible online as a wiki (https://www.sebokwiki.org/), with no registration required.
 
-6. **NASA Systems Engineering Handbook (Revision 2, 2016, with updates)**:
+6. **NASA Systems Engineering Handbook (Revision 2, 2016)**:
    - This handbook details processes for systems engineering in complex projects, encompassing requirements management, design, verification, validation, and risk management across hardware, software, mechanical, and embedded elements.
    - It includes guidance on security and reliability, making it suitable for secured-by-design approaches in multidisciplinary systems.
    - Accessibility: Freely downloadable as a PDF from the NASA website (https://www.nasa.gov/reference/systems-engineering-handbook/).
@@ -292,16 +305,35 @@ Each is briefly described, including its purpose, key coverage, and accessibilit
    - They promote interoperability and security in hardware design, addressing gaps in mechanical and electronic aspects of complex systems.
    - Accessibility: Open standards freely available for download from the SGET website (https://sget.org/standards/), developed by a non-profit organization.
 
+### 1.3 Conventions Used in This Standard
+
+**Normative language.** The words *must*, *must not*, and *shall* state a mandatory requirement. *Should* states a recommendation that may be departed from only with a recorded rationale. *May* states a permitted option. Capitalisation (for example MUST or MAY) is emphasis only and does not change the meaning.
+
+**Section references.** `§n` refers to section n of this standard. A reference such as "ISO/IEC/IEEE 12207 Section 6.3" points into the cited external standard.
+
+**Example projects.** All identifiers in examples are fictional. Two example projects are used: `RAC` (Robotic Arm Controller, the main running example) and `AUR` (Aurora, an unmanned aerial system used for the cross-discipline example in [§7.2](#72-cross-discipline-integration-example) and for the PRD naming examples in [§3.13](#313-product-requirements-document-naming-convention)).
+
+**Identifier notation.** Placeholders, optional elements, and bracketed references in identifier formats are defined at the start of [§3](#3-naming-convention).
+
 
 ---
 
 ## 2. Documentation Types
 
-The following document types are defined to capture requirements and their validation:
+This section defines each document type once; other sections refer back here. Each definition gives the document's **Priority**, **Purpose**, and **Contains** fields, plus its standards, relationships, and traceability where they apply.
+
+**Document priority.** The **Priority** label on a document type states how strongly this standard expects the document to be produced. It is unrelated to the MoSCoW priority of individual requirements ([§5](#5-requirement-types)) and is used for tailoring ([§16](#16-tailoring-guide)):
+
+| Priority | Meaning |
+|----------|---------|
+| **CRITICAL** | Mandatory wherever the corresponding safety or security obligation applies; cannot be tailored out |
+| **HIGH** | Expected on every project; omission requires a recorded tailoring decision, and some HIGH types may never be omitted ([§16.2](#162-tailoring-principles)) |
+| **MEDIUM-HIGH** | Recommended; omit or combine when the project scope does not need it |
+| **MEDIUM** | Optional; produce when it adds value |
 
 ### 2.1 Requirements Specifications
 
-#### Core Requirements Documents:
+#### Core Requirements Documents
 - **`StRS`**: Stakeholder Requirements Specification
   - **Priority**: HIGH
   - **Purpose**: Capture business/stakeholder needs before technical requirements
@@ -329,7 +361,7 @@ The following document types are defined to capture requirements and their valid
   > [!NOTE]
   > **Firmware** (embedded software in bare-metal or RTOS environments — microcontroller firmware, bootloaders, hardware abstraction layers) is treated as a specialised sub-domain of SwRS. Firmware-specific concerns such as register-level hardware access, real-time determinism, OTA update mechanisms, secure boot integration, and HAL design **must** be explicitly flagged in the SwRS (e.g., with a `[Firmware]` section or tag). For projects where firmware complexity warrants a dedicated document, a `FwRS` specialisation MAY be introduced (following the same `XyzRS-PROJ-Type-nnnn-v` naming convention) and registered in the SCMP.
 
-#### Specialized Requirements Documents:
+#### Specialized Requirements Documents
 
 - **`SafetyRS`**: Safety Requirements Specification
   - **Priority**: CRITICAL (mandatory for safety-critical unmanned systems)
@@ -361,7 +393,7 @@ The following document types are defined to capture requirements and their valid
   - **Traceability**: SysRS → MechRS → MechTP → MechTR
   - **Relationship to HwRS**: MechRS addresses physical structure and mechanisms; HwRS addresses electronic circuits. Both coordinate through ICD for mounting, thermal interfaces, connector cutouts, and cable routing
 
-#### Supporting Documents:
+#### Supporting Documents
 
 - **`ICD`**: Interface Control Document
   - **Priority**: HIGH
@@ -387,6 +419,7 @@ The following document types are defined to capture requirements and their valid
   - **Contains**: Context, decision, consequences, alternatives considered, trade-offs
   - **Benefits**: Preserves institutional knowledge, enables informed future decisions
   - **Traceability**: Links to affected SysRS, SwRS, HwRS requirements
+  - **Placement**: Defined here with the other supporting documents; it records the decisions behind the architecture and design documents of [§2.6](#26-architecture-and-design-documents)
 
 ### 2.2 Test Plans
 
@@ -419,7 +452,7 @@ The following document types are defined to capture requirements and their valid
 - **`RTM`**: Requirements Traceability Matrix
   - **Priority**: HIGH
   - **Purpose**: Standalone document showing complete traceability
-  - **Format**: Matrix/spreadsheet showing StRS → URS → SysRS → SwRS/HwRS/SafetyRS/SecRS → Test Cases
+  - **Format**: Markdown table (CSV and YAML exports are permitted, see [§11.4](#114-repository-folder-structure)) showing StRS → URS → SysRS → SwRS/HwRS/MechRS/SafetyRS/SecRS → Test Plans → Test Reports
   - **Benefits**: Auditor-friendly, gap analysis, impact assessment
 
 - **`TTM`**: Test Traceability Matrix
@@ -470,10 +503,10 @@ These documents form the governance layer above requirements and must be establi
 - **`SVVP`**: Software Verification and Validation Plan
   - **Priority**: HIGH
   - **Purpose**: Umbrella plan that coordinates all verification and validation activities across levels
-  - **Contains**: V&V strategy, test level coordination (URTP/URTR for acceptance/BDD, SysRTP/SysRTR for integration/verification, SwTP/SwTR for unit/component), independence requirements, tools, entry/exit criteria per test level
+  - **Contains**: V&V strategy, test level coordination (StRTP/StRTR for stakeholder validation, URTP/URTR for acceptance/BDD, SysRTP/SysRTR for integration/verification, SwTP/SwTR for unit/component, plus the hardware, mechanical, safety, and security levels of [§8.2.1](#821-test-level-coordination-svvp)), independence requirements, tools, entry/exit criteria per test level
   - **Standards**: ISO/IEC/IEEE 12207, IEEE 1012
-  - **Relationship**: Parent document for all test plans (URTP, SysRTP, SwTP, HwTP, MechTP, SafetyTP, SecTP)
-  - **Hardware Phase Gate Coordination**: SVVP coordinates the EVT/DVT/PVT phase gates for electronic (HwTP) and mechanical (MechTP) hardware alongside software test levels. It defines entry/exit criteria for each hardware phase gate and ensures the following synchronisation milestones are reflected in the overall V&V schedule: *EVT Complete* → hardware prototypes available for firmware bring-up and initial software integration; *DVT Complete* → validated hardware platform for HIL/SIL integration testing; *PVT Complete* → production-ready hardware for final system validation and release (see §2.11.2).
+  - **Relationship**: Parent document for all test plans (StRTP, URTP, SysRTP, SwTP, HwTP, MechTP, SafetyTP, SecTP)
+  - **Hardware Phase Gate Coordination**: SVVP coordinates the EVT/DVT/PVT phase gates for electronic (HwTP) and mechanical (MechTP) hardware alongside software test levels. It defines entry/exit criteria for each hardware phase gate and ensures the following synchronisation milestones are reflected in the overall V&V schedule: *EVT Complete* → hardware prototypes available for firmware bring-up and initial software integration; *DVT Complete* → validated hardware platform for HIL/SiL integration testing; *PVT Complete* → production-ready hardware for final system validation and release (see §2.11.2).
 
 ### 2.6 Architecture and Design Documents
 
@@ -492,9 +525,14 @@ These documents capture architectural decisions and detailed design, keeping req
   - **Contains**: Logical view, process view, deployment view, key design patterns, technology choices, dependency map
   - **Note**: Keep SwRS requirements-focused; detailed software architecture belongs here
 
-- **`SDD`**: Software Design Description (already defined in Section 2.1)
-  - **Relationship to SArchD**: SDD provides module-level detailed design (API specifications, sequence diagrams, state machines, resource budgets), while SArchD provides the higher-level software architecture
+- **`SDD`**: Software Design Description
+  - **Priority**: MEDIUM
+  - **Purpose**: Document the module-level detailed software design that bridges SwRS to implementation
+  - **Contains**: API specifications, sequence diagrams, state machines, resource budgets
   - **Standards**: IEEE 1016
+  - **Relationship to SArchD**: SDD provides module-level detailed design, while SArchD provides the higher-level software architecture
+  - **Traceability**: SwRS → SDD → SwTP (unit and component tests validate the SDD design)
+  - **Note**: SDD is not a requirements specification; it follows the design document naming convention of [§3.8](#38-architecture-and-design-document-naming-convention) and is stored in `16_SDD/` ([§11.4](#114-repository-folder-structure))
 
 - **`DATADICT`**: Data Dictionary
   - **Priority**: MEDIUM-HIGH
@@ -597,7 +635,7 @@ These documents support deployment, operations, maintenance, and end-of-life act
   - **Purpose**: Systematic threat analysis and security countermeasure planning (distinct from SecRS which captures individual security requirements)
   - **Contains**: System boundaries, trust zones, threat actors, attack trees/STRIDE analysis, data flow diagrams, countermeasure mapping, residual risk assessment
   - **Standards**: NIST SP 800-154, OWASP Threat Modeling, STRIDE/DREAD
-  - **Relationship**: SEC informs SecRS requirements; SecRS implements mitigations identified in SEC
+  - **Relationship**: SEC informs SecRS requirements; SecRS implements mitigations identified in SEC. SEC is the controlled, authoritative source of the threat IDs (`T-nnn`) used by the TRTM; `TM` records from the secure SDLC ([§2.12](#212-repository-support-ai-assisted-engineering-and-compliance-document-families)) are working evidence whose accepted results are consolidated into SEC
 
 - **`SAF`**: Safety Requirements and Analysis
   - **Priority**: CRITICAL (for safety-critical systems)
@@ -693,7 +731,7 @@ SysRS (System Requirements)              System Integration Test (SysRTP)
   │                                           ├─ Stress / Endurance (DVT)
   │                                           └─ Tooling / Production (PVT)
   │
-  ├─ SwRS (Software Reqs)         ──────> SwTP: Unit → Integration
+  ├─ SwRS (Software Reqs)         ──────> SwTP: Unit → Component
   │    └─ SDD (Detailed Design)               │
   │                                           ├─ Unit tests
   │                                           └─ Component tests
@@ -703,7 +741,7 @@ SysRS (System Requirements)              System Integration Test (SysRTP)
 
 **Synchronization Milestones:**
 - **EVT Complete**: Hardware prototypes available for firmware bring-up and initial software integration
-- **DVT Complete**: Validated hardware platform for software integration testing (HIL/SIL)
+- **DVT Complete**: Validated hardware platform for software integration testing (HIL/SiL)
 - **PVT Complete**: Production-ready hardware for final system validation and release
 
 #### 2.11.3 Hardware Development Standards Reference
@@ -734,21 +772,22 @@ The following standards govern hardware and mechanical development activities:
 The expanded repository structure in §11.4 introduces supporting document families that sit around the core QMS document set. These artifacts do not replace the formal requirements, design, test, traceability, and change-control documents defined in §2.1–§2.11. They provide governance, automation, agile planning, security assurance, compliance evidence, and operational controls that make the documentation system executable and auditable.
 
 #### AI-Assisted Engineering and Copilot Governance Artifacts
-- **Agents**: Role-specific AI assistant definitions, such as product-owner-agent and backlog-refinement-agent, used to standardize recurring documentation and backlog activities.
-- **Prompts**: Reusable prompt templates for controlled tasks such as splitting PRDs into backlog items, estimating WSJF, creating ADRs, and reviewing interfaces.
-- **Workflows**: Multi-step AI-assisted processes that define inputs, outputs, approval points, and expected evidence.
-- **Hooks and Quality Gates**: Machine-readable or human-readable gates that enforce security, quality, traceability, evidence completeness, SBOM generation, and human approval requirements.
-- **Context, Glossary, Orchestration, Instructions, Skills, and Templates**: Repository-local knowledge used by humans and AI assistants to keep generated artifacts consistent with project terminology, architecture, coding standards, and output contracts.
+- **Agents** (`AGENT`): Role-specific AI assistant definitions, such as product-owner-agent and backlog-refinement-agent, used to standardize recurring documentation and backlog activities.
+- **Prompts** (`PROMPT`): Reusable prompt templates for controlled tasks such as splitting PRDs into backlog items, estimating WSJF, creating ADRs, and reviewing interfaces.
+- **Workflows** (`WORKFLOW`): Multi-step AI-assisted processes that define inputs, outputs, approval points, and expected evidence.
+- **Hooks and Quality Gates** (`HOOK`, `QGATE`): Machine-readable or human-readable gates that enforce security, quality, traceability, evidence completeness, SBOM generation, and human approval requirements.
+- **Context, Glossary, Orchestration, and Templates** (`CTX`, `GLOSS`, `ORCH`, `TEMPLATE`): Repository-local knowledge used by humans and AI assistants to keep generated artifacts consistent with project terminology, architecture, coding standards, and output contracts.
+- **Instructions and Skills**: Repository-native files (for example `*.instructions.md` and `SKILL.md`) that keep their tool-required names ([§3.14](#314-naming-convention-for-repository-support-ai-compliance-agile-and-evidence-artifacts)); when they are controlled artifacts they carry the YAML frontmatter of [§12.1](#121-yaml-frontmatter).
 - **Relationship to QMS**: AI-assisted outputs are draft artifacts until reviewed and approved under §10. AI tools may accelerate generation, review, and traceability checks, but accountability remains with the named document owners and approvers.
 
 #### Secure SDLC Document Family
 - **SDLC**: Secure Development Lifecycle model and phase definition.
 - **SecReq**: Security requirements process and derivation method.
 - **SecArch**: Secure architecture review record.
-- **TM**: Threat Model artifact; complements the SEC document and feeds SecRS/TRTM.
+- **TM**: Threat-model working record (process evidence); accepted threats are consolidated into SEC ([§2.9](#29-risk-and-compliance-documents)), the authoritative source of threat IDs for SecRS and TRTM.
 - **SCI**: Secure coding and implementation record.
 - **SCR**: Secure code review record.
-- **SecTest**: Security test strategy and security verification plan references.
+- **SecTest**: Security test strategy (which security testing activities are performed, and when); executable test plans and results remain SecTP/SecTR.
 - **RSG**: Release security gate record.
 - **VRP / PRM / EOL**: Vulnerability response, post-release monitoring, and end-of-life security planning.
 - **Relationship to QMS**: Secure SDLC artifacts provide process evidence for SecRS, SEC, TRTM, SecTP/SecTR, SBOM, release approval, and vulnerability operations.
@@ -761,41 +800,60 @@ The expanded repository structure in §11.4 introduces supporting document famil
 
 #### SAFe / Agile Planning Artifacts
 - **VISION / ROADMAP / SOLCTX**: Product vision, roadmap, and solution context artifacts used before or alongside the PRD.
-- **THEME / EPIC / FEAT / STORY / TASK / ENABLER / SECENABLER / NFR**: Backlog levels used for scaled agile planning and execution.
+- **THEME / EPIC / FEAT / STORY / TASK / ENABLER / SECENABLER / NFR / TEAMB**: Backlog levels used for scaled agile planning and execution; `TEAMB` holds the team backlogs.
 - **WSJF**: Weighted Shortest Job First prioritization record.
 - **PI / PIOBJ / ROAM**: PI planning, PI objectives, and PI risk records.
 - **SYSDEMO / IA / AR**: System demo evidence, inspect-and-adapt report, and architectural runway documentation.
 - **Relationship to QMS**: Backlog artifacts may reference PRD features and derived requirements. Formal engineering traceability still begins at StRS/URS unless the project SCMP explicitly defines a controlled backlog-to-requirements mapping.
 
 #### Supply Chain, Provenance, and Vulnerability Operations Artifacts
-- **SCS**: Supply-chain security strategy or plan.
-- **SBOM / VEX / PROV / SIGN / KYM / DEP / TPS**: SBOM generation, vulnerability exploitability exchange, build provenance, artifact signing, key management, dependency management, and third-party software register.
+- **SCS**: Supply-chain security strategy or plan; one per project, controlled in `supply-chain/00_Strategy` ([§11.4](#114-repository-folder-structure)).
+- **VEX / PROV / SIGN / KYM / DEP / TPS**: Vulnerability exploitability exchange, build provenance, artifact signing, key management, dependency management, and third-party software register. The release SBOM itself is defined in [§2.7](#27-operational-and-lifecycle-documents) and controlled in `qms/25_Release`; only the SBOM generation procedure is kept with the supply-chain records.
 - **VULN / VTRIAGE / EXP / REM / DISC / ADV / VMET**: Vulnerability intake, triage, exploitability assessment, remediation, coordinated disclosure, advisory, and vulnerability metrics.
 - **Relationship to QMS**: These artifacts support SecRS, SEC, SBOM, release notes, change requests, defect records, and post-release monitoring.
 
 #### Repository Operations, Evidence, Review, Audit, Training, and Measurement Artifacts
-- **RepoOps policies**: Branch protection, merge policy, release tagging, repository mirroring, access control, and GitHub/GitLab synchronization.
+- **RepoOps policies** (`REPO`, `BRANCH`, `MERGE`, `TAG`, `MIRROR`, `ACCESS`): General repository-operations policy including GitHub/GitLab synchronization (`REPO`), branch protection (`BRANCH`), merge policy (`MERGE`), release tagging (`TAG`), repository mirroring (`MIRROR`), and access control (`ACCESS`).
 - **EVID**: Evidence index and specific build, test, security, and release evidence records.
 - **REVIEW / APPROVAL**: Review and approval records that support §10 sign-off.
 - **AUDIT**: Internal or external audit findings, evidence requests, and closure records.
 - **TRAIN**: Training matrix and competency evidence for project roles.
 - **MEAS**: Measurement plan and metrics records supporting §13.
 
-These document families should be used when the corresponding folder exists in §11.4. If a project does not use AI-assisted workflows, SAFe planning, GitLab mirroring, supply-chain security records, or vulnerability operations, the omission must be documented in the tailoring decision record governed by the SCMP.
+A project uses a document family when it uses the corresponding folder of [§11.4](#114-repository-folder-structure). If a project does not use AI-assisted workflows, SAFe planning, GitLab mirroring, supply-chain security records, or vulnerability operations, the omission must be documented in the tailoring decision record governed by the SCMP ([§16](#16-tailoring-guide)).
 
 ## 3. Naming Convention
 
-A structured naming convention is mandatory for all requirements and test plans to ensure traceability and uniqueness.
+A structured naming convention is mandatory for all controlled documents and for the requirements, test plans, and test reports they contain. It ensures traceability and uniqueness.
+
+**Notation in format strings.**
+- Words such as `PROJ`, `Type`, `nnnn`, `v`, `Descriptor`, and `InterfaceName` are placeholders; the Breakdown under each format states what to substitute.
+- Square brackets **inside** an identifier mark an optional element together with its leading hyphen: `DOCTYPE-PROJ[-Descriptor]-v` allows both `PMP-RAC-1` and `PMP-RAC-Phase1-1`.
+- Square brackets written **after a space** at the end of an identifier are literal and hold references to parent items, for example `SwRS-RAC-R-0042-2 [SysRS-RAC-R-0025-1]`. The bracketed part is not part of the identifier itself.
+- `-` is the only separator inside an identifier. A descriptor consists of letters, digits, dots, and hyphens and must not end with a purely numeric token, so that the final token is always the version.
+
+**Identifier forms.** Four forms are used; the version appears only where stated:
+
+| Form | Pattern | Example | Used for |
+|------|---------|---------|----------|
+| **Item ID** | `XyzRS-PROJ-Type-nnnn-v`, `XyzTP-PROJ-nnnn-v`, `XyzTR-PROJ-nnnn-v` | `URS-RAC-M-0001-1` | One requirement, test plan item, or test report item inside a document; cited in parent references, cross-references, and the RTM |
+| **Document reference ID** | `DOCTYPE-PROJ[-Descriptor]-v` | `ICD-RAC-CAN-MotorController-2` | Citing a specific version of a document; shown in the *Reference ID* row of its Document Information table. Requirement, test plan, and test report documents (which contain items) use `DOCTYPE-PROJ-v`, e.g., `URS-RAC-3` |
+| **Document key** | `DOCTYPE-PROJ[-Descriptor]-Title` | `ICD-RAC-CAN-MotorController-Interface-Control-Document` | The file name (without `.md`), the YAML `id`, and `parent_docs`; stable across versions and never contains the version |
+| **Record ID** | `PREFIX-nnn` | `CHG-007`, `DEF-012`, `ECO-003`, `T-001` | One entry inside a log or analysis document (CHG, DEF, ECO, SEC, SAF, PRD); sequential, unique within the owning document, never reused, not versioned |
+
+`Title` is the hyphenated document-type title listed in the [Project Document Registry](#93-project-document-registry), for example `Project-Management-Plan`. For an ADR the title is a short decision-specific title (for example `CAN-over-Ethernet`); for the families of [§3.14](#314-naming-convention-for-repository-support-ai-compliance-agile-and-evidence-artifacts) the descriptor is already the full title and is not repeated.
+
+**Uniqueness and immutability.** `nnnn` is unique per document type and project, independent of the `Type` letter. A number is never reused, even if the item is rejected or deferred, and an item keeps its number and `Type` letter when its priority changes ([§5](#5-requirement-types)).
 
 ### 3.1 Requirements Naming Convention
 
 Requirements use the following format:
 
 ```plaintext
-XyzRS-PROJ-[Type]-nnnn-v [ParentID-v]
+XyzRS-PROJ-Type-nnnn-v [ParentID-v]
 ```
 
-#### Breakdown:
+#### Breakdown
 - **`XyzRS`**:
   - `StRS`: Stakeholder Requirements Specification
   - `URS`: User Requirements Specification
@@ -805,35 +863,36 @@ XyzRS-PROJ-[Type]-nnnn-v [ParentID-v]
   - `SecRS`: Security Requirements Specification
   - `HwRS`: Hardware Requirements Specification (Electronics)
   - `MechRS`: Mechanical Requirements Specification
-- **`PROJ`**: Project initials (e.g., `RAC` for Robotic Arm Controller). Maximum 4 characters, uppercase.
+  - `FwRS` (optional): Firmware Requirements Specification; introduced only when firmware complexity warrants a dedicated document ([§2.1](#21-requirements-specifications))
+- **`PROJ`**: Project initials (e.g., `RAC` for Robotic Arm Controller): 2 to 4 uppercase letters.
+- **`Type`**: Requirement classification code: `M`, `R`, `O`, or `E` for new IDs. It records the MoSCoW category assigned when the ID was created and is never changed afterwards; see [§5](#5-requirement-types). Existing IDs containing `C` remain valid.
+- **`nnnn`**: Requirement number (0001–9999, padded with leading zeros), unique per `XyzRS` and `PROJ` regardless of `Type`.
+- **`v`**: Item-level version number (starts at 1, increments with each update of the item; see [§6.1](#61-document-level-vs-item-level-versioning)).
+- **`[ParentID-v]`**: One bracketed reference per parent, written after the ID and separated from it by a space; each includes the parent's version (e.g., `[URS-RAC-M-0001-1]`). Multiple parents are separated by spaces. Required for every requirement except `StRS` requirements. A reference may also cite a controlled document that constrains the requirement, such as an ICD ([§7.1](#71-complete-traceability-chain), Example 8).
 
 > [!NOTE]
-> `SDD` (Software Design Description) is NOT a requirements specification. SDD follows the architecture/design naming convention defined in Section 3.8.
-- **`[Type]`**: Requirement classification code - use one of `[E|M|R|O]` for new IDs. Existing IDs containing `C` remain valid; see Section 5.
-- **`nnnn`**: Unique requirement ID (0001–9999, padded with leading zeros).
-- **`v`**: Version number (starts at 1, increments with each update).
-- **`[ParentID-v]`**: Optional parent requirement reference(s) in square brackets after the ID, including version number (e.g., `[URS-RAC-M-0001-1]`). Omitted for top-level `StRS` requirements. Multiple parents separated by spaces.
+> `SDD` (Software Design Description) is NOT a requirements specification. It follows the architecture and design naming convention of [§3.8](#38-architecture-and-design-document-naming-convention).
 
 > [!NOTE]
-> **The last hyphen-delimited token is always the version number.** For example, in `HwRS-RAC-M-0010-1`, the final `-1` is version 1 of requirement 0010 — not part of the sequential number. This rule applies to all ID formats in this standard. When a descriptor in non-requirement documents contains digits that could be confused with a version (e.g., `ICD-RAC-CAN-MotorController-1`), the convention is the same: the final `-1` is the version. If ambiguity remains, the descriptor MAY use an explicit `v` prefix for the version segment (e.g., `ICD-RAC-CAN-MotorController-v1`).
+> **The last hyphen-delimited token is always the version number.** For example, in `HwRS-RAC-M-0010-1`, the final `-1` is version 1 of requirement 0010 — not part of the requirement number. This rule applies to all item IDs and document reference IDs in this standard. To keep it unambiguous, a descriptor must not end with a purely numeric token (use `CAN2` or `CAN-Two`, not `CAN-2`), and the version is written without prefix (`-1`, never `-v1`).
 
-#### Examples:
+#### Examples
 
 **Core Requirements:**
-- `StRS-RAC-M-0001-1`: Must-priority stakeholder requirement for autonomous operation capability, project RAC, ID 0001, version 1.
-- `URS-RAC-M-0001-1` [StRS-RAC-M-0001-1]: Must-priority user requirement for position control derived from stakeholder requirement, ID 0001, version 1.
-- `SysRS-RAC-M-0015-1` [URS-RAC-M-0001-1] [URS-RAC-R-0002-1]: Must-priority system requirement for collision detection derived from position control and force feedback requirements, ID 0015, version 1.
+- `StRS-RAC-M-0001-1`: Must-priority stakeholder requirement for autonomous material handling, project RAC, ID 0001, version 1.
+- `URS-RAC-M-0001-1` [StRS-RAC-M-0001-1]: Must-priority user requirement for position control derived from the stakeholder requirement, ID 0001, version 1.
+- `SysRS-RAC-M-0015-2` [URS-RAC-M-0003-1] [URS-RAC-R-0002-1]: Must-priority system requirement for collision detection and emergency stop derived from the collision-prevention and force-feedback user requirements, ID 0015, version 2.
 - `SwRS-RAC-R-0042-2` [SysRS-RAC-R-0025-1]: Should-priority software requirement for path planning algorithm derived from SysRS-RAC-R-0025-1, ID 0042, version 2.
 
 **Specialized Requirements:**
-- `SafetyRS-RAC-M-0001-1` [SysRS-RAC-M-0015-1]: Must-priority safety requirement for emergency stop system per ISO 10218-1, derived from collision detection system requirement, ID 0001, version 1.
-- `SecRS-RAC-M-0003-1` [SysRS-RAC-M-0042-1]: Must-priority security requirement for encrypted communication using TLS 1.3, derived from remote operation requirement, ID 0003, version 1.
-- `HwRS-RAC-R-0010-1` [SysRS-RAC-M-0010-1]: Should-priority hardware requirement for encoder resolution specification, derived from system-level position control requirement, ID 0010, version 1.
-- `MechRS-RAC-M-0001-1` [SysRS-RAC-M-0030-1]: Must-priority mechanical requirement for airframe structural load capacity, ID 0001, version 1.
+- `SafetyRS-RAC-M-0001-1` [SysRS-RAC-M-0050-1]: Must-priority safety requirement for the emergency stop circuit response time per IEC 61508 SIL 2, derived from the dual-channel emergency stop system requirement, ID 0001, version 1.
+- `SecRS-RAC-M-0001-1` [SysRS-RAC-M-0070-1]: Must-priority security requirement for encrypted communication using TLS 1.3 with mutual authentication, derived from the defense-in-depth system requirement, ID 0001, version 1.
+- `HwRS-RAC-M-0010-1` [SysRS-RAC-M-0010-1]: Must-priority hardware requirement for encoder resolution, derived from the system-level position control requirement, ID 0010, version 1.
+- `MechRS-RAC-M-0001-1` [SysRS-RAC-M-0030-1]: Must-priority mechanical requirement for arm structural load capacity, derived from the 6-DOF payload system requirement, ID 0001, version 1.
 
 ### 3.2 Test Plan Naming Convention
 
-Test plans follow this format:
+A test plan document contains test plan items. Each item verifies exactly one requirement and is identified as follows:
 
 ```plaintext
 XyzTP-PROJ-nnnn-v [RequirementID-v]
@@ -850,18 +909,18 @@ XyzTP-PROJ-nnnn-v [RequirementID-v]
   - `SafetyTP`: Safety Test Plan
   - `SecTP`: Security Test Plan
 - **`PROJ`**: Project initials (e.g., `RAC`).
-- **`nnnn`**: Unique test ID (0001–9999, padded with leading zeros).
-- **`v`**: Version number (starts at 1, increments with updates).
-- **`[RequirementID-v]`**: Parent requirement reference in square brackets, including version number.
+- **`nnnn`**: Test plan item number (0001–9999, padded with leading zeros), unique per `XyzTP` and `PROJ`.
+- **`v`**: Item-level version number (starts at 1, increments with updates).
+- **`[RequirementID-v]`**: Bracketed reference to the single parent requirement that the item verifies, including the requirement's version.
 
 #### Examples:
 - `URTP-RAC-0001-1` [URS-RAC-M-0001-1]: Test plan for position control requirement, test ID 0001, version 1.
-- `SysRTP-RAC-0005-1` [SysRS-RAC-M-0015-1]: Test plan for collision detection system, test ID 0005, version 1.
+- `SysRTP-RAC-0005-1` [SysRS-RAC-M-0015-2]: Test plan for collision detection system, test ID 0005, version 1.
 - `SwTP-RAC-0042-1` [SwRS-RAC-R-0042-2]: Test plan for path planning software, test ID 0042, version 1.
 
 ### 3.3 Test Report Naming Convention
 
-Test reports follow this format:
+A test report document contains test report items. Each item records the result of exactly one test plan item and is identified as follows:
 
 ```plaintext
 XyzTR-PROJ-nnnn-v [XyzTP-PROJ-nnnn-v]
@@ -878,9 +937,9 @@ XyzTR-PROJ-nnnn-v [XyzTP-PROJ-nnnn-v]
   - `SafetyTR`: Safety Test Report
   - `SecTR`: Security Test Report
 - **`PROJ`**: Project initials (e.g., `RAC`).
-- **`nnnn`**: Unique test report ID (0001–9999, padded with leading zeros).
-- **`v`**: Version number (starts at 1, increments with updates).
-- **`[XyzTP-PROJ-nnnn-v]`**: Parent test plan reference in square brackets, including version number.
+- **`nnnn`**: Test report item number (0001–9999, padded with leading zeros), unique per `XyzTR` and `PROJ`.
+- **`v`**: Item-level version number (starts at 1, increments with updates).
+- **`[XyzTP-PROJ-nnnn-v]`**: Bracketed reference to the parent test plan item, including its version.
 
 > [!NOTE]
 > Pass/fail status, execution date, individual test case results, and tester identity are recorded **inside the test report document** (see Test Report Template), not in the report ID. Documents are archived per release; the release context provides the temporal reference.
@@ -896,13 +955,13 @@ XyzTR-PROJ-nnnn-v [XyzTP-PROJ-nnnn-v]
 Interface Control Documents follow this format:
 
 ```plaintext
-ICD-PROJ-[InterfaceName]-v
+ICD-PROJ-InterfaceName-v
 ```
 
 #### Breakdown:
 - **`ICD`**: Interface Control Document identifier
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[InterfaceName]`**: Descriptive name of the interface (e.g., `CAN-MotorCtrl`, `SPI-Sensors`, `Ethernet-RemoteAPI`)
+- **`InterfaceName`**: Descriptive name of the interface (e.g., `CAN-MotorController`, `SPI-ForceSensor`, `Ethernet-RemoteAPI`). There is one ICD document (one file) per interface.
 - **`v`**: Version number (starts at 1, increments with updates)
 
 #### Examples:
@@ -910,23 +969,31 @@ ICD-PROJ-[InterfaceName]-v
 - `ICD-RAC-SPI-ForceSensor-2`: Interface control document for SPI force sensor interface, version 2.
 - `ICD-RAC-Ethernet-RemoteAPI-1`: Interface control document for Ethernet remote API, version 1.
 
+#### File Naming Examples:
+- `ICD-RAC-CAN-MotorController-Interface-Control-Document.md`
+- `ICD-RAC-SPI-ForceSensor-Interface-Control-Document.md`
+
 ### 3.5 Concept of Operations Naming Convention
 
 Concept of Operations documents follow this format:
 
 ```plaintext
-ConOps-PROJ-[Domain]-v
+ConOps-PROJ[-Domain]-v
 ```
 
 #### Breakdown:
 - **`ConOps`**: Concept of Operations identifier
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[Domain]`**: Optional domain or operational context (e.g., `Manufacturing`, `Warehouse`, `Medical`)
+- **`Domain`** (optional): Domain or operational context (e.g., `Manufacturing`, `Warehouse`, `Medical`)
 - **`v`**: Version number (starts at 1, increments with updates)
 
 #### Examples:
 - `ConOps-RAC-Manufacturing-1`: Concept of operations for manufacturing environment, version 1.
 - `ConOps-RAC-1`: General concept of operations, version 1.
+
+#### File Naming Examples:
+- `ConOps-RAC-Manufacturing-Concept-of-Operations.md`
+- `ConOps-RAC-Concept-of-Operations.md`
 
 > [!NOTE]
 > **When to create multiple ConOps documents**: A single ConOps document is preferred for most projects. Create separate ConOps documents (one per `[Domain]`) only when operational environments are substantially different and share few common scenarios — for example, a system deployed in both medical theatres and factory floors with different operator profiles, environmental constraints, and emergency procedures. When in doubt, use clearly labelled sections within a single ConOps document rather than splitting into separate files, and reflect the covered domains in the document title.
@@ -942,12 +1009,16 @@ ADR-PROJ-nnnn-v
 #### Breakdown:
 - **`ADR`**: Architecture Decision Record identifier
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`nnnn`**: Unique decision ID (0001–9999, padded with leading zeros)
+- **`nnnn`**: Decision number (0001–9999, padded with leading zeros), unique per project. There is one ADR document (one file) per decision.
 - **`v`**: Version number (starts at 1, increments with updates)
 
 #### Examples:
 - `ADR-RAC-0001-1`: Decision to use CAN bus over Ethernet for motor control, version 1.
 - `ADR-RAC-0005-2`: Decision to implement Rust for safety-critical modules, version 2.
+
+#### File Naming Examples:
+- `ADR-RAC-0001-CAN-over-Ethernet.md`
+- `ADR-RAC-0005-Rust-for-Safety-Critical-Modules.md`
 
 #### ADR Status Values:
 - **Proposed**: Decision under consideration
@@ -955,18 +1026,20 @@ ADR-PROJ-nnnn-v
 - **Deprecated**: Decision no longer recommended
 - **Superseded**: Replaced by another ADR (reference the superseding ADR)
 
+The ADR *Status* records the decision lifecycle. In an ADR, the YAML `status` field holds one of these values instead of the document states of [§5.2](#52-document-states-non-requirement-documents).
+
 ### 3.7 Project Management and Planning Document Naming Convention
 
 Planning documents follow this format:
 
 ```plaintext
-DOCTYPE-PROJ-[Descriptor]-v
+DOCTYPE-PROJ[-Descriptor]-v
 ```
 
 #### Breakdown:
 - **`DOCTYPE`**: One of `PMP`, `SDP`, `SCMP`, `SQAP`, `SVVP`
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[Descriptor]`**: Optional descriptor for multi-part plans (e.g., `Phase1`, `Release2`)
+- **`Descriptor`** (optional): Descriptor for multi-part plans (e.g., `Phase1`, `Release2`)
 - **`v`**: Version number (starts at 1, increments with updates)
 
 #### Examples:
@@ -981,20 +1054,20 @@ DOCTYPE-PROJ-[Descriptor]-v
 - `SDP-RAC-Software-Development-Plan.md`
 - `SCMP-RAC-Software-Configuration-Management-Plan.md`
 - `SQAP-RAC-Software-Quality-Assurance-Plan.md`
-- `SVVP-RAC-Verification-and-Validation-Plan.md`
+- `SVVP-RAC-Software-Verification-and-Validation-Plan.md`
 
 ### 3.8 Architecture and Design Document Naming Convention
 
 Architecture and design documents follow this format:
 
 ```plaintext
-DOCTYPE-PROJ-[Descriptor]-v
+DOCTYPE-PROJ[-Descriptor]-v
 ```
 
 #### Breakdown:
 - **`DOCTYPE`**: One of `SAD`, `SArchD`, `SDD`, `DATADICT`, `ElecDD`, `MechDD`, `HwBOM`
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[Descriptor]`**: Optional descriptor for the scope (e.g., module name, subsystem)
+- **`Descriptor`** (optional): Descriptor for the scope (e.g., module name, subsystem, board or assembly name)
 - **`v`**: Version number
 
 #### Examples:
@@ -1002,30 +1075,31 @@ DOCTYPE-PROJ-[Descriptor]-v
 - `SArchD-RAC-1`: Software Architecture Document, version 1.
 - `SDD-RAC-MotionControl-1`: Software Design Description for motion control module, version 1.
 - `DATADICT-RAC-1`: Data Dictionary, version 1.
-- `ElecDD-RAC-FlightController-1`: Electronic Design Description for flight controller board, version 1.
-- `MechDD-RAC-Airframe-1`: Mechanical Design Description for airframe assembly, version 1.
-- `HwBOM-RAC-FlightController-1`: Hardware Bill of Materials for flight controller, version 1.
+- `ElecDD-RAC-MotorDriver-1`: Electronic Design Description for the motor driver board, version 1.
+- `MechDD-RAC-ArmLink-1`: Mechanical Design Description for the arm link assembly, version 1.
+- `HwBOM-RAC-MotorDriver-1`: Hardware Bill of Materials for the motor driver board, version 1.
 
 #### File Naming Examples:
 - `SAD-RAC-System-Architecture-Description.md`
 - `SArchD-RAC-Software-Architecture-Document.md`
+- `SDD-RAC-MotionControl-Software-Design-Description.md`
 - `DATADICT-RAC-Data-Dictionary.md`
-- `ElecDD-RAC-FlightController-Electronic-Design-Description.md`
-- `MechDD-RAC-Airframe-Mechanical-Design-Description.md`
-- `HwBOM-RAC-FlightController-Hardware-Bill-of-Materials.md`
+- `ElecDD-RAC-MotorDriver-Electronic-Design-Description.md`
+- `MechDD-RAC-ArmLink-Mechanical-Design-Description.md`
+- `HwBOM-RAC-MotorDriver-Hardware-Bill-of-Materials.md`
 
 ### 3.9 Operational and Lifecycle Document Naming Convention
 
 Operational documents follow this format:
 
 ```plaintext
-DOCTYPE-PROJ-[Descriptor]-v
+DOCTYPE-PROJ[-Descriptor]-v
 ```
 
 #### Breakdown:
 - **`DOCTYPE`**: One of `INST`, `OPS`, `SRV`, `RELNOTES`, `SBOM`
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[Descriptor]`**: Optional descriptor or release identifier
+- **`Descriptor`**: Optional for `INST`, `OPS`, and `SRV` (for example a site or product variant). Required for `RELNOTES` and `SBOM`, where it is the product release (e.g., `v2.1.0`), because each release has its own document.
 - **`v`**: Version number
 
 #### Examples:
@@ -1039,21 +1113,21 @@ DOCTYPE-PROJ-[Descriptor]-v
 - `INST-RAC-Installation-and-Commissioning-Guide.md`
 - `OPS-RAC-Operations-Manual.md`
 - `SRV-RAC-Service-and-Diagnostics-Guide.md`
-- `RELNOTES-RAC-Release-Notes.md`
-- `SBOM-RAC-Software-Bill-of-Materials.md`
+- `RELNOTES-RAC-v2.1.0-Release-Notes.md`
+- `SBOM-RAC-v2.1.0-Software-Bill-of-Materials.md`
 
 ### 3.10 Change Management and Defect Document Naming Convention
 
 Change and defect tracking documents follow this format:
 
 ```plaintext
-DOCTYPE-PROJ-[Descriptor]-v
+DOCTYPE-PROJ[-Descriptor]-v
 ```
 
 #### Breakdown:
 - **`DOCTYPE`**: One of `CHG`, `DEF`, `ECO`
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[Descriptor]`**: Optional scope (e.g., `Sprint12`, `Release3`)
+- **`Descriptor`** (optional): Scope (e.g., `Sprint12`, `Release3`)
 - **`v`**: Version number
 
 #### Examples:
@@ -1066,18 +1140,20 @@ DOCTYPE-PROJ-[Descriptor]-v
 - `DEF-RAC-Defect-Log-and-Triage.md`
 - `ECO-RAC-Engineering-Change-Order-Log.md`
 
+The entries inside these logs use record IDs: `CHG-nnn`, `DEF-nnn`, and `ECO-nnn` (for example `CHG-007`). They are unique within the log and never reused; entries in different logs cite each other by these record IDs (for example, a CHG entry cites its `ECO-003`).
+
 ### 3.11 Traceability Document Naming Convention
 
 Traceability documents follow this format:
 
 ```plaintext
-DOCTYPE-PROJ-[Descriptor]-v
+DOCTYPE-PROJ[-Descriptor]-v
 ```
 
 #### Breakdown:
 - **`DOCTYPE`**: One of `RTM`, `TTM`, `TRTM`
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[Descriptor]`**: Optional scope (e.g., `SwRS-only`, `SafetyCritical`)
+- **`Descriptor`** (optional): Scope (e.g., `SwRS-only`, `SafetyCritical`)
 - **`v`**: Version number
 
 #### Examples:
@@ -1097,13 +1173,13 @@ DOCTYPE-PROJ-[Descriptor]-v
 Risk and compliance documents follow this format:
 
 ```plaintext
-DOCTYPE-PROJ-[Descriptor]-v
+DOCTYPE-PROJ[-Descriptor]-v
 ```
 
 #### Breakdown:
 - **`DOCTYPE`**: One of `RISK`, `SEC`, `SAF`, `REL`
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[Descriptor]`**: Optional scope descriptor
+- **`Descriptor`** (optional): Scope descriptor
 - **`v`**: Version number
 
 #### Examples:
@@ -1118,18 +1194,20 @@ DOCTYPE-PROJ-[Descriptor]-v
 - `SAF-RAC-Safety-Requirements-and-Analysis.md`
 - `REL-RAC-Reliability-and-Stress-Test-Plan.md`
 
+Threat IDs (`T-nnn`) are record IDs assigned inside SEC and cited by the TRTM.
+
 ### 3.13 Product Requirements Document Naming Convention
 
 Product Requirements Documents follow this format:
 
 ```plaintext
-PRD-PROJ-[ProductName]-v
+PRD-PROJ[-ProductName]-v
 ```
 
 #### Breakdown:
 - **`PRD`**: Product Requirements Document identifier
 - **`PROJ`**: Project initials (e.g., `RAC`)
-- **`[ProductName]`**: Descriptive name of the product or product line (e.g., `AutonomousArm`, `GCSv2`)
+- **`ProductName`** (optional): Name of the product or product line when the project has more than one (e.g., `AutonomousArm`, `GCSv2`)
 - **`v`**: Version number (starts at 1, increments with each update)
 
 #### Examples:
